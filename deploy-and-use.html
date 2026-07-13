@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Azure DevSecOps Bootcamp — Deploy &amp; Use Guide</title>
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--cp-bg);
+  color: var(--cp-text);
+  font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.6;
+}
+.layout { display: flex; max-width: 1200px; margin: 0 auto; }
+
+/* Sidebar */
+.sidebar {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
+  width: 260px;
+  padding: 28px 20px;
+  border-right: 1px solid var(--cp-border);
+  background: var(--cp-bg-elevated);
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+.sidebar h2 {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cp-text-muted);
+  margin: 0 0 12px;
+}
+.sidebar a {
+  display: block;
+  padding: 7px 10px;
+  border-radius: 0.625rem;
+  color: var(--cp-text-soft);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: background 0.15s, color 0.15s;
+}
+.sidebar a:hover { background: var(--cp-accent-soft); color: var(--cp-accent); }
+
+/* Main */
+.content { flex: 1; padding: 40px 48px 96px; min-width: 0; }
+header.hero {
+  padding: 32px;
+  border-radius: 16px;
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border);
+  box-shadow: 0 0 2px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.14);
+  margin-bottom: 36px;
+}
+.hero .badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cp-accent);
+  background: var(--cp-accent-soft);
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+.hero h1 { margin: 0 0 8px; font-size: 2rem; }
+.hero p { margin: 0; color: var(--cp-text-muted); font-size: 1.05rem; }
+
+section { margin-bottom: 44px; scroll-margin-top: 24px; }
+section > h2 {
+  font-size: 1.4rem;
+  margin: 0 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--cp-accent);
+  color: var(--cp-accent-fg);
+  font-size: 0.95rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+section > p { color: var(--cp-text-muted); }
+h3 { margin: 24px 0 10px; font-size: 1.05rem; }
+
+.card {
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border);
+  border-radius: 16px;
+  padding: 22px 24px;
+  box-shadow: 0 0 2px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.14);
+}
+
+/* Code blocks */
+pre {
+  position: relative;
+  background: var(--cp-surface-soft);
+  border: 1px solid var(--cp-border);
+  border-radius: 0.625rem;
+  padding: 16px 18px;
+  overflow-x: auto;
+  font-family: Consolas, "Courier New", Courier, monospace;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  margin: 12px 0;
+}
+code { font-family: Consolas, "Courier New", Courier, monospace; }
+p code, li code, td code {
+  background: var(--cp-surface-soft);
+  border: 1px solid var(--cp-border);
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-size: 0.85em;
+  color: var(--cp-accent);
+}
+.copy-btn {
+  position: absolute;
+  top: 8px; right: 8px;
+  font-size: 0.72rem;
+  font-family: "Segoe UI", sans-serif;
+  color: var(--cp-text-muted);
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border);
+  border-radius: 6px;
+  padding: 3px 9px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+}
+pre:hover .copy-btn { opacity: 1; }
+.copy-btn:hover { color: var(--cp-accent); border-color: var(--cp-accent); }
+.copy-btn.copied { color: var(--cp-success); border-color: var(--cp-success); }
+
+/* Callouts */
+.callout {
+  border-left: 4px solid var(--cp-accent);
+  background: var(--cp-accent-soft);
+  border-radius: 0 0.625rem 0.625rem 0;
+  padding: 14px 18px;
+  margin: 16px 0;
+  font-size: 0.94rem;
+}
+.callout.warn { border-left-color: var(--cp-warning); background: rgba(245,158,11,0.10); }
+.callout.danger { border-left-color: var(--cp-danger); background: rgba(220,38,38,0.09); }
+.callout.success { border-left-color: var(--cp-success); background: rgba(22,163,74,0.09); }
+.callout strong { display: block; margin-bottom: 2px; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--cp-border); }
+th { color: var(--cp-text-muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+tr:last-child td { border-bottom: none; }
+
+ul, ol { padding-left: 22px; }
+li { margin: 5px 0; }
+a { color: var(--cp-link); }
+
+.pill {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--cp-surface-soft);
+  border: 1px solid var(--cp-border);
+  color: var(--cp-text-soft);
+}
+.pill.free { color: var(--cp-success); border-color: var(--cp-success); }
+
+.checklist { list-style: none; padding-left: 0; }
+.checklist li { padding-left: 30px; position: relative; }
+.checklist li::before {
+  content: "✓";
+  position: absolute; left: 6px;
+  color: var(--cp-success); font-weight: 700;
+}
+footer {
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--cp-border);
+  color: var(--cp-text-muted);
+  font-size: 0.85rem;
+}
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.mobile-nav { display: none; }
+@media (max-width: 860px) {
+  .sidebar { display: none; }
+  .content { padding: 24px 18px 64px; }
+  .grid2 { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 1.55rem; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="sidebar">
+    <h2>On this page</h2>
+    <a href="#overview">Overview</a>
+    <a href="#prereqs">1. Install prerequisites</a>
+    <a href="#local">2. Run it locally</a>
+    <a href="#explore">3. Explore the labs</a>
+    <a href="#azure-sub">4. Azure subscription</a>
+    <a href="#azure-devops">5. Azure DevOps org</a>
+    <a href="#push">6. Push the repo</a>
+    <a href="#connect">7. Service connection + Key Vault</a>
+    <a href="#pipeline">8. Pipeline &amp; gates</a>
+    <a href="#policies">9. Branch policies</a>
+    <a href="#deploy">10. Deploy resources</a>
+    <a href="#validate">11. Validate</a>
+    <a href="#cleanup">12. Clean up</a>
+    <a href="#troubleshoot">Troubleshooting</a>
+  </nav>
+
+  <main class="content">
+    <header class="hero">
+      <span class="badge">🛡️ DevSecOps Bootcamp</span>
+      <h1>Deploy &amp; Use Guide</h1>
+      <p>A step-by-step walkthrough to run the Azure DevSecOps bootcamp locally and deploy it to Azure — built for people who have never used Azure DevOps before.</p>
+    </header>
+
+    <section id="overview">
+      <h2>Overview</h2>
+      <p>This repository is a hands-on security training program. You can use it two ways:</p>
+      <div class="grid2">
+        <div class="card">
+          <h3 style="margin-top:0;">💻 Local only <span class="pill free">$0</span></h3>
+          <p style="margin-bottom:0;">Run the app and every scanner on your machine. No Azure account needed. Great for learning secret detection, SAST, IaC and container scanning.</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">☁️ Full Azure <span class="pill free">Free tier</span></h3>
+          <p style="margin-bottom:0;">Push to Azure DevOps, run a security-gated pipeline, and deploy hardened infrastructure to Azure using free-tier resources.</p>
+        </div>
+      </div>
+      <div class="callout danger">
+        <strong>⚠️ Safety first</strong>
+        Everything under <code>vulnerable-examples/</code>, <code>app/vulnerable/</code>, <code>iac/**/insecure/</code> and <code>containers/insecure/</code> is <em>deliberately insecure</em>. Only run it in a throwaway lab — never in production and never exposed to the internet.
+      </div>
+    </section>
+
+    <section id="prereqs">
+      <h2><span class="step-num">1</span> Install prerequisites</h2>
+      <p>On Windows, install everything with <code>winget</code>:</p>
+      <pre><code>winget install Git.Git
+winget install Python.Python.3.12
+winget install Docker.DockerDesktop
+winget install Microsoft.AzureCLI
+winget install Microsoft.VisualStudioCode
+winget install gitleaks
+winget install AquaSecurity.Trivy</code></pre>
+      <p>Then install the Python security tools:</p>
+      <pre><code>pip install pre-commit bandit checkov pip-audit detect-secrets pytest flask pyyaml requests</code></pre>
+      <div class="callout">
+        <strong>Only need the local labs?</strong>
+        You can skip Docker and the Azure CLI and still complete the app, secret-detection, pre-commit and IaC-scanning modules.
+      </div>
+    </section>
+
+    <section id="local">
+      <h2><span class="step-num">2</span> Run it locally</h2>
+      <p>From the repository root (<code>C:\Personal\DevSecOpsDemo</code>):</p>
+
+      <h3>Create a virtual environment &amp; install the app</h3>
+      <pre><code>python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r app/requirements.txt</code></pre>
+
+      <h3>Run the secure app tests (should pass)</h3>
+      <pre><code>$env:DB_PASSWORD = "lab-only-secret"
+python -m pytest app/tests -q</code></pre>
+      <div class="callout success">
+        <strong>Expected result</strong>
+        <code>4 passed</code> — the hardened app works after remediation.
+      </div>
+
+      <h3>Scan the vulnerable app (should find problems)</h3>
+      <pre><code>python -m bandit -r app/vulnerable</code></pre>
+      <div class="callout warn">
+        <strong>Expected result</strong>
+        Bandit reports ~13 issues (hardcoded passwords, SQL injection, <code>shell=True</code>, MD5, pickle, <code>yaml.load</code>, <code>verify=False</code>, Flask <code>debug=True</code>, bind-all interfaces). <em>Finding issues is the point.</em>
+      </div>
+
+      <h3>Install the pre-commit hooks</h3>
+      <pre><code>pre-commit install
+detect-secrets scan > .secrets.baseline
+pre-commit run --all-files</code></pre>
+    </section>
+
+    <section id="explore">
+      <h2><span class="step-num">3</span> Explore the labs</h2>
+      <p>Each folder is a self-contained module with its own <code>README.md</code>. Suggested order:</p>
+      <table>
+        <thead><tr><th>Order</th><th>Folder</th><th>What you learn</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><code>app/</code></td><td>10 vulnerability classes: detect &amp; fix</td></tr>
+          <tr><td>2</td><td><code>pre-commit/</code></td><td>Block secrets &amp; bad code before commit</td></tr>
+          <tr><td>3</td><td><code>security/</code></td><td>Git labs, secret detection, Azure controls, PR security</td></tr>
+          <tr><td>4</td><td><code>iac/</code></td><td>Scan &amp; harden ARM / Bicep templates</td></tr>
+          <tr><td>5</td><td><code>containers/</code></td><td>Distroless, non-root, image scanning &amp; signing</td></tr>
+          <tr><td>6</td><td><code>supply-chain/</code></td><td>npm &amp; pip dependency risks: malicious install scripts, known CVEs, typosquatting</td></tr>
+          <tr><td>7</td><td><code>pipelines/</code></td><td>Insecure vs. secure Azure DevOps YAML</td></tr>
+          <tr><td>8</td><td><code>capstone/</code></td><td>Secure an insecure repo end-to-end (scored)</td></tr>
+        </tbody>
+      </table>
+      <p>Run all local scanners at once with the helper script:</p>
+      <pre><code>./scripts/run-security-scans.ps1 -InstallTools</code></pre>
+      <h3>Dependency &amp; supply-chain scanning (npm + pip)</h3>
+      <p>Your dependencies are the biggest attack surface. Compare the deliberately vulnerable manifests against the hardened ones:</p>
+      <pre><code># npm — generate a lockfile WITHOUT running install scripts, then audit
+cd supply-chain/vulnerable/npm
+npm install --package-lock-only --ignore-scripts
+npm audit
+
+# pip — vulnerable set fails, hardened set passes
+pip-audit -r supply-chain/vulnerable/pip/requirements.txt
+pip-audit -r supply-chain/secure/pip/requirements.txt</code></pre>
+      <div class="callout warn">
+        <strong>⚠️ Never <code>npm install</code> the vulnerable manifest normally</strong>
+        Its <code>postinstall</code> hook simulates a supply-chain attack (event-stream, 2018). Always pass <code>--ignore-scripts</code>, or set <code>ignore-scripts=true</code> in <code>.npmrc</code> as the hardened example does.
+      </div>
+      <p>Full curriculum, diagrams and access matrix live in <code>docs/</code>.</p>
+    </section>
+
+    <div class="callout" style="margin:36px 0;">
+      <strong>☁️ The steps below are optional</strong>
+      They set up the full Azure + Azure DevOps experience. Skip to <a href="#cleanup">Clean up</a> if you only wanted the local labs.
+    </div>
+
+    <section id="azure-sub">
+      <h2><span class="step-num">4</span> Azure subscription setup</h2>
+      <ol>
+        <li>Create a free account at <a href="https://azure.microsoft.com/free" target="_blank" rel="noopener">azure.microsoft.com/free</a> ($200 credit / 30 days).</li>
+        <li>Sign in and create a resource group:</li>
+      </ol>
+      <pre><code>az login
+az account show --output table
+az group create --name devsecops-lab-rg --location eastus</code></pre>
+    </section>
+
+    <section id="azure-devops">
+      <h2><span class="step-num">5</span> Azure DevOps organization setup</h2>
+      <ol>
+        <li>Go to <a href="https://dev.azure.com" target="_blank" rel="noopener">dev.azure.com</a> and sign in with the <strong>same</strong> account.</li>
+        <li>Click <strong>New organization</strong> → name it → choose a region.</li>
+        <li>Click <strong>New project</strong>:
+          <ul>
+            <li>Name: <code>DevSecOps-Bootcamp</code></li>
+            <li>Visibility: <strong>Private</strong></li>
+            <li>Version control: <strong>Git</strong></li>
+          </ul>
+        </li>
+      </ol>
+      <div class="callout"><strong>Free for up to 5 users</strong> with 1 free Microsoft-hosted parallel pipeline job.</div>
+    </section>
+
+    <section id="push">
+      <h2><span class="step-num">6</span> Push the repo to Azure Repos</h2>
+      <pre><code>cd C:\Personal\DevSecOpsDemo
+git init
+git add .
+git commit -m "Initial DevSecOps bootcamp import" --no-verify
+git remote add origin https://dev.azure.com/&lt;org&gt;/DevSecOps-Bootcamp/_git/DevSecOps-Bootcamp
+git push -u origin main</code></pre>
+      <div class="callout warn">
+        <strong>Why <code>--no-verify</code> here?</strong>
+        The repo contains intentional teaching secrets, so the pre-commit hooks would block the very first import. Commit once with <code>--no-verify</code>, then study the findings — after that, keep the hooks on.
+      </div>
+    </section>
+
+    <section id="connect">
+      <h2><span class="step-num">7</span> Service connection + Key Vault</h2>
+      <h3>Create a secret-free service connection</h3>
+      <ol>
+        <li><strong>Project settings</strong> → <strong>Service connections</strong> → <strong>New service connection</strong>.</li>
+        <li>Choose <strong>Azure Resource Manager</strong> → <strong>Workload identity federation (automatic)</strong>.</li>
+        <li>Select your subscription + <code>devsecops-lab-rg</code>, name it <code>devsecops-wif-connection</code>.</li>
+      </ol>
+      <h3>Create a Key Vault and a secret</h3>
+      <pre><code>az keyvault create -n devsecops-kv-&lt;unique&gt; -g devsecops-lab-rg --enable-rbac-authorization true
+az role assignment create --assignee &lt;your-object-id&gt; --role "Key Vault Secrets Officer" \
+  --scope $(az keyvault show -n devsecops-kv-&lt;unique&gt; --query id -o tsv)
+az keyvault secret set --vault-name devsecops-kv-&lt;unique&gt; -n DB-PASSWORD --value "lab-only-secret"</code></pre>
+      <h3>Link it as a variable group</h3>
+      <p><strong>Pipelines</strong> → <strong>Library</strong> → <strong>+ Variable group</strong> → name it <code>devsecops-kv</code> → toggle <em>Link secrets from an Azure key vault</em> → add <code>DB-PASSWORD</code>.</p>
+    </section>
+
+    <section id="pipeline">
+      <h2><span class="step-num">8</span> Create the secure pipeline</h2>
+      <ol>
+        <li><strong>Pipelines</strong> → <strong>New pipeline</strong> → <strong>Azure Repos Git</strong> → your repo.</li>
+        <li>Choose <strong>Existing Azure Pipelines YAML file</strong> → path <code>/pipelines/azure-pipelines-secure.yml</code>.</li>
+        <li><strong>Save</strong> (don't run yet), then grant it access to the variable group + service connection.</li>
+      </ol>
+      <h3>Add the deploy approval gate</h3>
+      <p><strong>Pipelines</strong> → <strong>Environments</strong> → <strong>New environment</strong> → name <code>production</code> → open it → <strong>Approvals and checks</strong> → add yourself as an approver.</p>
+      <div class="callout success">
+        <strong>What this pipeline does</strong>
+        It <em>fails the build</em> on leaked secrets (Gitleaks), critical CVEs (pip-audit / Trivy), insecure IaC (Checkov) and insecure containers (Trivy) — then requires approval before deploying with a managed identity.
+      </div>
+    </section>
+
+    <section id="policies">
+      <h2><span class="step-num">9</span> Branch policies (PR security)</h2>
+      <p><strong>Repos</strong> → <strong>Branches</strong> → hover <code>main</code> → <strong>⋮</strong> → <strong>Branch policies</strong>. Enable:</p>
+      <ul>
+        <li>Require a minimum of <strong>2 reviewers</strong> (reset votes on new push)</li>
+        <li>Require <strong>build validation</strong> (runs the secure pipeline on every PR)</li>
+        <li>Require review from <strong>Code Owners</strong> (uses <code>.azuredevops/CODEOWNERS</code>)</li>
+        <li>Block <strong>force pushes</strong></li>
+      </ul>
+    </section>
+
+    <section id="deploy">
+      <h2><span class="step-num">10</span> Deploy the hardened infrastructure</h2>
+      <p>Deploy the <strong>secure</strong> Bicep template:</p>
+      <pre><code>$law = az monitor log-analytics workspace create -g devsecops-lab-rg -n lab-law --query id -o tsv
+az deployment group create -g devsecops-lab-rg \
+  -f iac/bicep/secure/main.bicep \
+  -p logAnalyticsId=$law</code></pre>
+      <p>Try assigning the Azure Policy so the <em>insecure</em> template gets denied:</p>
+      <pre><code>az policy definition create --name deny-public-blob \
+  --rules security/azure-controls/policy-deny-public-storage.json --mode All
+az policy assignment create --name deny-public-blob --policy deny-public-blob \
+  --scope /subscriptions/&lt;sub-id&gt;</code></pre>
+    </section>
+
+    <section id="validate">
+      <h2><span class="step-num">11</span> Validate everything works</h2>
+      <ul class="checklist">
+        <li>Pipeline runs and the security gate stages execute</li>
+        <li>Add a fake <code>AKIA...</code> key to a file → Gitleaks <strong>fails</strong> the build</li>
+        <li>Open a PR to <code>main</code> → blocked without 2 reviewers + a code owner</li>
+        <li><code>checkov -d iac</code> fails on insecure templates, passes on secure ones</li>
+        <li>The deployed resources appear in <code>devsecops-lab-rg</code></li>
+      </ul>
+    </section>
+
+    <section id="cleanup">
+      <h2><span class="step-num">12</span> Clean up (avoid charges!)</h2>
+      <pre><code>./scripts/cleanup-azure.ps1 -ResourceGroup devsecops-lab-rg</code></pre>
+      <p>Also delete the Azure DevOps project if you no longer need it: <strong>Project settings</strong> → <strong>Overview</strong> → <strong>Delete</strong>.</p>
+      <div class="callout warn">
+        <strong>Watch these costs</strong>
+        ACR Basic (~$5/mo), AKS nodes + Load Balancer, Defender workload plans, and public IPs are <em>not</em> free. Delete the resource group after each lab.
+      </div>
+    </section>
+
+    <section id="troubleshoot">
+      <h2>Troubleshooting</h2>
+      <table>
+        <thead><tr><th>Symptom</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td><code>No module named 'yaml'</code> when running tests</td><td><code>pip install pyyaml requests flask</code></td></tr>
+          <tr><td><code>bandit</code> not recognized</td><td>Use <code>python -m bandit -r app/vulnerable</code></td></tr>
+          <tr><td>Git push rejected by hooks</td><td>First import only: add <code>--no-verify</code> (see step 6)</td></tr>
+          <tr><td>Pipeline can't read the variable group</td><td>Open the pipeline run → <strong>Authorize resources</strong></td></tr>
+          <tr><td>Trivy / container steps fail locally</td><td>Ensure Docker Desktop is running</td></tr>
+          <tr><td><code>az login</code> opens no browser</td><td>Use <code>az login --use-device-code</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      Azure DevSecOps Bootcamp · deploy &amp; use guide · Prefer free / open-source tools and Azure free tier throughout.
+      Full details in <code>README.md</code> and the <code>docs/</code> folder.
+    </footer>
+  </main>
+</div>
+
+<script>
+  // Add copy buttons to every code block
+  document.querySelectorAll("pre").forEach((pre) => {
+    const btn = document.createElement("button");
+    btn.className = "copy-btn";
+    btn.textContent = "Copy";
+    btn.addEventListener("click", async () => {
+      const code = pre.querySelector("code")?.innerText ?? pre.innerText;
+      try {
+        await navigator.clipboard.writeText(code);
+        btn.textContent = "Copied!";
+        btn.classList.add("copied");
+        setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1500);
+      } catch { btn.textContent = "Ctrl+C"; }
+    });
+    pre.appendChild(btn);
+  });
+</script>
+</body>
+</html>

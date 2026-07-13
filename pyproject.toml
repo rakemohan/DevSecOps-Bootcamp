@@ -1,0 +1,14 @@
+# pyproject configuration for the DevSecOps Bootcamp
+# Scopes Bandit so it does NOT flag the deliberately vulnerable teaching code
+# (that code is meant to be scanned with the CLI directly during labs).
+
+[tool.bandit]
+exclude_dirs = ["app/vulnerable", "vulnerable-examples", "tests"]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.flake8]
+max-line-length = 100
+extend-ignore = ["E203", "W503"]

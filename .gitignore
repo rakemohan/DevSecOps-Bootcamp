@@ -1,0 +1,23 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+
+# Secrets - never commit these
+*.pem
+*.key
+.env
+*.pfx
+
+# Scan output
+*.sarif
+reports/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

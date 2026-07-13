@@ -1,0 +1,11 @@
+# ------------------------------------------------------------------
+# DevSecOps Bootcamp - supply-chain lab (pip), HARDENED
+# Exact-pinned, patched versions. pip-audit reports 0 known CVEs.
+# In real projects also pin transitive deps with hashes and install
+# with:  pip install --require-hashes -r requirements.txt
+# ------------------------------------------------------------------
+requests==2.33.0
+PyYAML==6.0.2
+Jinja2==3.1.6
+urllib3==2.7.0
+Flask==3.1.3

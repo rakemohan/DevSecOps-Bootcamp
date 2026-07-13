@@ -1,0 +1,21 @@
+{
+  "properties": {
+    "displayName": "Deny storage accounts with public blob access",
+    "policyType": "Custom",
+    "mode": "All",
+    "description": "Blocks creation/update of storage accounts where allowBlobPublicAccess is true.",
+    "metadata": { "category": "Storage" },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          { "field": "type", "equals": "Microsoft.Storage/storageAccounts" },
+          {
+            "field": "Microsoft.Storage/storageAccounts/allowBlobPublicAccess",
+            "equals": true
+          }
+        ]
+      },
+      "then": { "effect": "deny" }
+    }
+  }
+}

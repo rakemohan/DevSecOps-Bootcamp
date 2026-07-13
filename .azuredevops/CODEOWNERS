@@ -1,0 +1,13 @@
+# CODEOWNERS — Pull Request Security lab
+# Every PR touching these paths REQUIRES review from the listed owners.
+# Combine with branch policy "Require review from Code Owners".
+
+# Default owners for everything
+*                       @security-team @platform-team
+
+# Security-critical areas need the security team specifically
+/iac/                   @security-team @cloud-team
+/pipelines/             @security-team @devops-team
+/security/              @security-team
+/app/secure/            @appsec-team
+.pre-commit-config.yaml @security-team

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "//": "SECURE ARM TEMPLATE - hardened counterpart. Passes Checkov/Trivy/Template Analyzer.",
+  "parameters": {
+    "sqlAdminPassword": {
+      "type": "securestring",
+      "metadata": { "description": "Injected from Key Vault at deploy time - never hardcoded." }
+    },
+    "allowedIp": {
+      "type": "string",
+      "metadata": { "description": "Single trusted admin IP for SQL firewall." }
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-01-01",
+      "name": "securestglab001",
+      "location": "[resourceGroup().location]",
+      "sku": { "name": "Standard_LRS" },
+      "kind": "StorageV2",
+      "properties": {
+        "allowBlobPublicAccess": false,
+        "minimumTlsVersion": "TLS1_2",
+        "supportsHttpsTrafficOnly": true,
+        "networkAcls": { "defaultAction": "Deny", "bypass": "AzureServices" },
+        "encryption": {
+          "keySource": "Microsoft.Storage",
+          "services": { "blob": { "enabled": true }, "file": { "enabled": true } }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "apiVersion": "2023-05-01",
+      "name": "secure-nsg",
+      "location": "[resourceGroup().location]",
+      "properties": {
+        "securityRules": [
+          {
+            "name": "DenyAllInbound",
+            "properties": {
+              "priority": 4096,
+              "direction": "Inbound",
+              "access": "Deny",
+              "protocol": "*",
+              "sourceAddressPrefix": "*",
+              "sourcePortRange": "*",
+              "destinationAddressPrefix": "*",
+              "destinationPortRange": "*"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Sql/servers",
+      "apiVersion": "2022-05-01-preview",
+      "name": "secure-sql-lab",
+      "location": "[resourceGroup().location]",
+      "identity": { "type": "SystemAssigned" },
+      "properties": {
+        "administratorLogin": "sqladmin",
+        "administratorLoginPassword": "[parameters('sqlAdminPassword')]",
+        "publicNetworkAccess": "Disabled",
+        "minimalTlsVersion": "1.2"
+      },
+      "resources": [
+        {
+          "type": "firewallRules",
+          "apiVersion": "2022-05-01-preview",
+          "name": "AllowTrustedAdmin",
+          "dependsOn": [ "secure-sql-lab" ],
+          "properties": {
+            "startIpAddress": "[parameters('allowedIp')]",
+            "endIpAddress": "[parameters('allowedIp')]"
+          }
+        }
+      ]
+    }
+  ]
+}

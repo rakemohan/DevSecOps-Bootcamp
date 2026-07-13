@@ -1,0 +1,11 @@
+# ------------------------------------------------------------------
+# DevSecOps Bootcamp - supply-chain lab (pip)
+# INTENTIONALLY OUTDATED, CVE-laden dependencies. Teaching only.
+# Every version below has at least one public advisory that
+# pip-audit will flag. Do NOT copy into real projects.
+# ------------------------------------------------------------------
+requests==2.19.1     # CVE-2018-18074  (credential leak on redirect)
+PyYAML==5.1          # CVE-2020-1747   (arbitrary code exec via full_load)
+Jinja2==2.10         # CVE-2019-10906, CVE-2020-28493 (sandbox escape / ReDoS)
+urllib3==1.23        # CVE-2019-11236, CVE-2019-11324 (CRLF / cert handling)
+Flask==0.12.2        # very old, transitively vulnerable

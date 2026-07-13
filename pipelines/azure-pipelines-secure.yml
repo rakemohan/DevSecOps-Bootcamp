@@ -1,0 +1,96 @@
+# SECURE Azure DevOps pipeline - full shift-left security gates.
+# The build FAILS on: leaked secrets, critical CVEs, insecure IaC, or insecure containers.
+#
+# Prerequisites:
+#   - Variable group 'devsecops-kv' linked to Azure Key Vault (secrets, not plain text)
+#   - Service connection using a Workload Identity Federation / Managed Identity
+#   - Environment 'production' with a required approval check
+
+trigger:
+  branches:
+    include: [ main ]
+
+pr:
+  branches:
+    include: [ main ]          # PR validation build
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  - group: devsecops-kv        # secrets pulled from Key Vault at runtime
+
+stages:
+  # ================= 1. Security gates (shift-left) =====================
+  - stage: SecurityGates
+    displayName: Security Gates
+    jobs:
+      - job: scan
+        displayName: Secret / SAST / SCA / IaC / Container scanning
+        steps:
+          # --- Secret detection: fail the build if a secret is found ---
+          - script: |
+              docker run --rm -v $(Build.SourcesDirectory):/repo \
+                zricethezav/gitleaks:latest detect --source=/repo --no-git -v
+            displayName: Gitleaks secret scan
+
+          # --- SAST ---
+          - script: |
+              pip install bandit
+              bandit -r app/secure -f sarif -o bandit.sarif
+            displayName: Bandit SAST
+
+          # --- Dependency / SCA scanning: fail on CRITICAL ---
+          - script: |
+              pip install pip-audit
+              pip-audit -r app/requirements.txt
+            displayName: Dependency scan
+            continueOnError: false
+
+          # --- IaC scanning: fail on any hard failure ---
+          - script: |
+              pip install checkov
+              checkov -d iac --hard-fail-on HIGH
+            displayName: Checkov IaC scan
+
+          # --- Container scanning: fail on CRITICAL ---
+          - script: |
+              docker build -t app:$(Build.BuildId) -f containers/secure/Dockerfile .
+              docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+                aquasec/trivy image --exit-code 1 --severity CRITICAL app:$(Build.BuildId)
+            displayName: Trivy container scan
+
+          - task: PublishBuildArtifacts@1
+            inputs: { pathToPublish: bandit.sarif, artifactName: security-reports }
+
+  # ================= 2. Build & sign artifact ==========================
+  - stage: Build
+    dependsOn: SecurityGates
+    jobs:
+      - job: build
+        steps:
+          - script: |
+              docker build -t app:$(Build.BuildId) -f containers/secure/Dockerfile .
+              # Artifact / image signing (supply chain)
+              # cosign sign app:$(Build.BuildId)
+            displayName: Build & sign image
+
+  # ================= 3. Deploy (gated by approval) =====================
+  - stage: Deploy
+    dependsOn: Build
+    jobs:
+      - deployment: deployProd
+        displayName: Deploy to production
+        environment: production        # requires manual approval + branch check
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureCLI@2
+                  inputs:
+                    # Managed identity / workload identity federation - no stored secret
+                    azureSubscription: 'devsecops-wif-connection'
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      echo "Deploying signed image via managed identity..."

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "//": "INSECURE ARM TEMPLATE - for the IaC security lab. DO NOT DEPLOY to prod.",
+  "resources": [
+    {
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-01-01",
+      "name": "insecurestglab001",
+      "location": "[resourceGroup().location]",
+      "sku": { "name": "Standard_LRS" },
+      "kind": "StorageV2",
+      "properties": {
+        "allowBlobPublicAccess": true,          // VULN: public blob access
+        "minimumTlsVersion": "TLS1_0",          // VULN: weak/old TLS
+        "supportsHttpsTrafficOnly": false,      // VULN: allows HTTP
+        "networkAcls": { "defaultAction": "Allow" },  // VULN: open to all networks
+        "encryption": {
+          "services": { "blob": { "enabled": false } }  // VULN: encryption disabled
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "apiVersion": "2023-05-01",
+      "name": "insecure-nsg",
+      "location": "[resourceGroup().location]",
+      "properties": {
+        "securityRules": [
+          {
+            "name": "AllowAnySSH",
+            "properties": {
+              "priority": 100,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "sourceAddressPrefix": "*",            // VULN: SSH open to the internet
+              "sourcePortRange": "*",
+              "destinationAddressPrefix": "*",
+              "destinationPortRange": "22"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Sql/servers",
+      "apiVersion": "2022-05-01-preview",
+      "name": "insecure-sql-lab",
+      "location": "[resourceGroup().location]",
+      "properties": {
+        "administratorLogin": "sqladmin",
+        "administratorLoginPassword": "P@ssw0rd123!",  // VULN: hardcoded password
+        "publicNetworkAccess": "Enabled"               // VULN: public database
+      },
+      "resources": [
+        {
+          "type": "firewallRules",
+          "apiVersion": "2022-05-01-preview",
+          "name": "AllowAll",
+          "dependsOn": [ "insecure-sql-lab" ],
+          "properties": {
+            "startIpAddress": "0.0.0.0",              // VULN: firewall open 0.0.0.0-255...
+            "endIpAddress": "255.255.255.255"
+          }
+        }
+      ]
+    }
+  ]
+}

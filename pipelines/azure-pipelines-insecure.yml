@@ -1,0 +1,36 @@
+# INSECURE Azure DevOps pipeline - anti-pattern reference for the lab.
+# Everything here is what NOT to do.
+trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  # VULN: secret stored as a plain-text pipeline variable, visible in logs
+  DB_PASSWORD: "SuperSecret123!"
+  AWS_API_KEY: "AKIAIOSFODNN7EXAMPLE"
+
+steps:
+  # VULN: no secret scanning, no SAST, no dependency scan, no IaC scan
+  - script: |
+      echo "Building..."
+      # VULN: secret echoed into the build log
+      echo "Using password $(DB_PASSWORD)"
+      pip install -r app/requirements.txt
+    displayName: Build
+
+  - script: |
+      # VULN: deploys straight to prod with no gates, no approvals
+      python app/vulnerable/app.py &
+    displayName: Deploy to prod
+
+  # VULN: no branch policy, no PR validation, no environment approvals,
+  #       no Key Vault, uses a hardcoded service principal secret below
+  - task: AzureCLI@2
+    inputs:
+      azureSubscription: 'hardcoded-sp-connection'
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: |
+        az login --service-principal -u $(AWS_API_KEY) -p $(DB_PASSWORD) --tenant xxx

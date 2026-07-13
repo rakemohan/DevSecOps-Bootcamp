@@ -1,0 +1,26 @@
+# gitleaks configuration for the DevSecOps Bootcamp
+# Extends the default ruleset and adds a couple of teaching rules.
+title = "DevSecOps Bootcamp gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "stripe-live-secret"
+description = "Stripe live secret key"
+regex = '''sk_live_[0-9a-zA-Z]{16,}'''
+tags = ["stripe", "secret"]
+
+[[rules]]
+id = "aws-access-key"
+description = "AWS Access Key ID"
+regex = '''AKIA[0-9A-Z]{16}'''
+tags = ["aws", "key"]
+
+# Allow the KNOWN teaching samples so labs about REAL leaks stand out.
+[allowlist]
+description = "Intentional teaching samples"
+paths = [
+  '''app/vulnerable/app.py''',
+  '''vulnerable-examples/.*''',
+]

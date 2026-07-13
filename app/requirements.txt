@@ -1,0 +1,9 @@
+# ------------------------------------------------------------------
+# DevSecOps Bootcamp - application dependencies
+# NOTE: 'requests' pinned to an OLD version ON PURPOSE for the
+#       "insecure dependencies" lab. Do NOT copy into real projects.
+# ------------------------------------------------------------------
+flask==3.0.3
+requests==2.19.1          # <-- intentionally outdated (CVE-laden) for dependency-scanning lab
+pyyaml==6.0.2
+cryptography==43.0.1

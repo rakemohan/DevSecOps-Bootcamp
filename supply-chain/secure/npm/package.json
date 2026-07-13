@@ -1,0 +1,17 @@
+{
+  "name": "supply-chain-secure-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hardened npm manifest: patched, exact-pinned versions and NO lifecycle install scripts. Pair with the .npmrc in this folder (ignore-scripts=true).",
+  "scripts": {
+    "test": "echo \"no lifecycle scripts run on install\""
+  },
+  "dependencies": {
+    "lodash": "4.17.21",
+    "minimist": "1.2.8",
+    "node-fetch": "2.7.0",
+    "marked": "12.0.2",
+    "axios": "1.7.4",
+    "express": "4.19.2"
+  }
+}
