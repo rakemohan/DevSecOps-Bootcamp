@@ -1,0 +1,15 @@
+# Part 4 demo - .dockerignore (control #4).
+# Keeps junk and secrets OUT of the build context (and therefore out of `COPY . .`),
+# shrinking the image and preventing accidental leaks. Copy to your build context root.
+
+.git
+.gitignore
+.env
+*.env
+node_modules
+npm-debug.log
+Dockerfile
+.dockerignore
+*.md
+.vscode
+.idea

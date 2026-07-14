@@ -1,0 +1,27 @@
+# Part 2 demo — GitLeaks in GitHub Actions (server-side safety net).
+#
+# WHERE THIS GOES: copy to <repo-root>/.github/workflows/gitleaks.yml so GitHub runs it.
+# (Kept here under the module folder as an example; GitHub only executes workflows in the
+#  repository root .github/workflows/.)
+#
+# Even if a developer skips .gitignore / pre-commit locally, this blocks secrets that
+# arrive via push or pull request. Copied from the official GitLeaks docs.
+
+name: gitleaks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  scan:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # full history so past commits are scanned too
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

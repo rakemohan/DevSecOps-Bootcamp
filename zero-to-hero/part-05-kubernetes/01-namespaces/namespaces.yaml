@@ -1,0 +1,31 @@
+# Part 5 demo #1 - Namespaces: "the first step of security".
+# Namespaces isolate workloads (dev/prod/team boundaries) and are the scope for RBAC,
+# network policies, resource quotas, and secrets. Apply:  kubectl apply -f 01-namespaces/
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dev
+  labels:
+    environment: dev
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: prod
+  labels:
+    environment: prod
+---
+# A ResourceQuota per namespace caps how much one team/env can consume
+# (defense against noisy-neighbour / resource-exhaustion).
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: dev-quota
+  namespace: dev
+spec:
+  hard:
+    requests.cpu: "2"
+    requests.memory: 2Gi
+    limits.cpu: "4"
+    limits.memory: 4Gi
+    pods: "20"

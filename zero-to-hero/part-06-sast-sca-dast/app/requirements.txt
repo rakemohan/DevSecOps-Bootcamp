@@ -1,0 +1,4 @@
+# Part 6 demo - deliberately OLD, vulnerable dependencies so SCA (pip-audit) finds CVEs.
+# Do not use these versions in real projects.
+Flask==2.0.1
+requests==2.19.1

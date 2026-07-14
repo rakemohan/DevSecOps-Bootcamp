@@ -1,0 +1,34 @@
+# Part 2 demo — Dependabot configuration.
+#
+# WHERE THIS GOES: copy to <repo-root>/.github/dependabot.yml
+#
+# Dependabot watches your dependency manifests, compares versions against the
+# vulnerability database, and opens (and can auto-merge) PRs that bump vulnerable
+# or outdated packages — minutes after a CVE is disclosed.
+
+version: 2
+updates:
+  # Python (pip) dependencies
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    open-pull-requests-limit: 10
+
+  # Docker base images
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    open-pull-requests-limit: 10
+
+  # GitHub Actions versions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  # Uncomment for other ecosystems as needed:
+  # - package-ecosystem: "gomod"   # go.mod
+  # - package-ecosystem: "npm"     # package.json
+  # - package-ecosystem: "maven"   # pom.xml

@@ -1,0 +1,23 @@
+# Argo CD Application - GitOps for the capstone.
+# Argo CD watches the k8s/ folder and auto-syncs changes to the cluster
+# (the CI pipeline commits new image tags; Argo CD deploys them).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: capstone
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/REPLACE-OWNER/REPLACE-REPO.git
+    targetRevision: main
+    path: zero-to-hero/part-07-capstone/k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: capstone
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

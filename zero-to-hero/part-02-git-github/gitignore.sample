@@ -1,0 +1,39 @@
+# Sample .gitignore for a DevSecOps repo (Part 2 demo — control #1).
+# Keep secrets and sensitive/generated files OUT of Git in the first place.
+# Copy the lines you need into your repo's real .gitignore.
+
+# --- Secrets & credentials ---
+*.env
+.env
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_rsa.pub
+credentials
+*_credentials
+secrets.*
+*.tfvars
+
+# --- Terraform state (contains secrets in plaintext!) ---
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+
+# --- Python ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# --- Node ---
+node_modules/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

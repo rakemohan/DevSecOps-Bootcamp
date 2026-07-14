@@ -1,0 +1,36 @@
+# Part 5 demo #2 - RBAC (Role-Based Access Control) in Kubernetes.
+# A ServiceAccount + Role + RoleBinding grant LEAST privilege. Here the "developer"
+# service account can only READ pods in the dev namespace - nothing else.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: developer
+  namespace: dev
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pod-reader
+  namespace: dev
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "pods/log"]
+    verbs: ["get", "list", "watch"]   # read-only; no create/delete/exec
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: developer-pod-reader
+  namespace: dev
+subjects:
+  - kind: ServiceAccount
+    name: developer
+    namespace: dev
+roleRef:
+  kind: Role
+  name: pod-reader
+  apiGroup: rbac.authorization.k8s.io
+# Verify least privilege:
+#   kubectl auth can-i list pods    --as=system:serviceaccount:dev:developer -n dev   # yes
+#   kubectl auth can-i delete pods  --as=system:serviceaccount:dev:developer -n dev   # no
+#   kubectl auth can-i get secrets  --as=system:serviceaccount:dev:developer -n dev   # no

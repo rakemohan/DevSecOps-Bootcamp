@@ -1,0 +1,44 @@
+# Part 5 demo #4 - Kyverno policy enforcement: disallow the ":latest" image tag.
+# ":latest" is a moving target - the image can change under you, breaking reproducibility
+# and pulling in new vulnerabilities. Kyverno rejects (or audits) any Deployment/Pod that
+# uses it.
+#
+# Install Kyverno first:
+#   kubectl create -f https://github.com/kyverno/kyverno/releases/latest/download/install.yaml
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-latest-tag
+  annotations:
+    policies.kyverno.io/title: Disallow Latest Tag
+    policies.kyverno.io/category: Best Practices
+spec:
+  validationFailureAction: Enforce    # use "Audit" to only warn
+  background: true
+  rules:
+    - name: require-image-tag
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        message: "An image tag is required (':latest' or no tag is not allowed)."
+        pattern:
+          spec:
+            containers:
+              - image: "*:*"
+    - name: validate-image-tag
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        message: "Using the ':latest' tag is not allowed."
+        pattern:
+          spec:
+            containers:
+              - image: "!*:latest"
+# Test:
+#   kubectl apply -f test-latest.yaml     # blocked

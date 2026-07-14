@@ -1,0 +1,42 @@
+# Part 5 demo #3 - Network policies (restrict access to the database).
+# By default, ALL pods can talk to ALL pods. These manifests lock the DB down so that
+# only the backend pod can reach it. Requires a CNI that enforces NetworkPolicy
+# (Calico, Cilium, etc.). Deploy the sample app first: kubectl apply -f sample-app.yaml
+---
+# Step 1: default-deny all ingress to pods labelled app=db.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: db-default-deny-ingress
+  namespace: dev
+spec:
+  podSelector:
+    matchLabels:
+      app: db
+  policyTypes:
+    - Ingress
+  ingress: []          # empty => deny all ingress to the DB
+---
+# Step 2: allow ONLY the backend pods to reach the DB on port 5432.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: db-allow-backend
+  namespace: dev
+spec:
+  podSelector:
+    matchLabels:
+      app: db
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: backend
+      ports:
+        - protocol: TCP
+          port: 5432
+# Test:
+#   kubectl -n dev exec deploy/backend  -- nc -zv db 5432   # allowed
+#   kubectl -n dev exec deploy/frontend -- nc -zv db 5432   # blocked

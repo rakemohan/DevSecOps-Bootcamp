@@ -1,0 +1,15 @@
+# Part 2 demo — pre-commit framework using GitLeaks.
+#
+# Setup (run from a repo root):
+#   pip install pre-commit          # or: brew install pre-commit
+#   pre-commit install              # writes .git/hooks/pre-commit for you
+#
+# Now every `git commit` runs GitLeaks and blocks commits that contain secrets.
+# Unlike the hand-written script, GitLeaks knows hundreds of secret patterns
+# (AWS keys, tokens, private keys, DB passwords, etc.) and works across all repos.
+
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.18.4
+    hooks:
+      - id: gitleaks

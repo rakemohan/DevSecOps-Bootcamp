@@ -1,0 +1,15 @@
+# Example CODEOWNERS file (Part 2 demo).
+#
+# WHERE THIS GOES: <repo-root>/CODEOWNERS  (or .github/CODEOWNERS)
+#
+# When "Require review from Code Owners" is enabled in branch protection, GitHub
+# automatically requests a review from the listed owners whenever a matching file
+# changes in a PR. Only these people can approve/merge the affected paths.
+
+# Default owners for everything in the repo
+*                       @your-org/senior-devs
+
+# Specific paths can have specific owners
+/iac/                   @your-org/platform-team
+/.github/workflows/     @your-org/devsecops
+*.tf                    @your-org/platform-team @some-senior-dev

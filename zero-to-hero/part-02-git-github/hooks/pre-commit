@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+#
+# Custom pre-commit hook (Part 2 demo — "pre-commit hook using a custom script").
+#
+# Install it into a repo:
+#   cp hooks/pre-commit .git/hooks/pre-commit
+#   chmod +x .git/hooks/pre-commit
+#
+# It scans the staged diff for common secret keywords and BLOCKS the commit if any
+# are found. This is the "hand-written script" version. The pre-commit framework
+# (.pre-commit-config.yaml) is the better, scalable version — see the README.
+
+echo "running the DevSecOps pre-commit hook..."
+
+# Patterns that usually indicate a leaked secret.
+PATTERNS='secret|password|passwd|api[_-]?key|aws_secret_access_key|token|private[_-]?key|BEGIN RSA PRIVATE KEY'
+
+# Look only at what is being committed (staged changes).
+if git diff --cached | grep -E -i -n "$PATTERNS" >/dev/null 2>&1; then
+    echo ""
+    echo "❌ Secret detected. Commit is blocked."
+    echo "   Matching lines:"
+    git diff --cached | grep -E -i -n "$PATTERNS"
+    echo ""
+    echo "Remove the sensitive value (or add the file to .gitignore) and try again."
+    exit 1
+fi
+
+echo "✅ No secrets detected. Proceeding with commit."
+exit 0

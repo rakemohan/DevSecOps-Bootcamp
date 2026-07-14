@@ -1,0 +1,12 @@
+# Part 5 demo #4 - test pod for the Kyverno policy.
+# With the disallow-latest-tag ClusterPolicy in Enforce mode, applying this pod is
+# REJECTED because it uses nginx:latest. Change to a pinned tag (e.g. nginx:1.27) to pass.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-latest
+  namespace: dev
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest      # <- rejected by Kyverno

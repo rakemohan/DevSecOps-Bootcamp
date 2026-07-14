@@ -1,0 +1,6 @@
+# Agent dependencies.
+# Core scanning tools (also used standalone in Part 6):
+bandit>=1.7
+pip-audit>=2.7
+# Optional: real LLM backend. The agent runs offline without this.
+# openai>=1.0

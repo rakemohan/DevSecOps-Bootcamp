@@ -1,0 +1,10 @@
+{
+  "name": "container-security-demo",
+  "version": "1.0.0",
+  "description": "Tiny Node app for the Part 4 container security demos",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {}
+}
